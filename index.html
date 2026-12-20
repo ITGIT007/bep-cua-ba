@@ -2,17 +2,17 @@
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="765b07e7ec20">
+<meta name="build" content="54cb49aaf592">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#2f6f62">
+<meta name="theme-color" content="#4db6ac">
 <title>Bếp Của Bà – Cân, Đong, Đọc Nhiệt Kế</title>
 <meta name="description" content="Game Toán lớp 3: giúp bà cân gạo bằng ki-lô-gam và gam, đong nước bằng mi-li-lít và lít, đổi đơn vị, so sánh nặng nhẹ và đọc nhiệt kế để nấu chè. Sai có giải thích. Chơi bằng bàn tay qua camera hoặc chuột/chạm.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&display=swap&subset=vietnamese" rel="stylesheet">
 <style>
-  :root { --a:#ffb300; --c1:#2f6f62; --c2:#1f4d44; --bd:#10261f; --pill:rgba(16,38,31,.85); }
+  :root { --a:#ffb300; --c1:#00897b; --c2:#00695c; --bd:#00332c; --pill:rgba(0,105,92,.88); }
   * { box-sizing:border-box; }
-  html, body { margin:0; height:100%; overflow:hidden; background:#2f6f62; color:#fff; font-family:"Baloo 2","Segoe UI", system-ui, -apple-system, Roboto, sans-serif; overscroll-behavior:none; -webkit-user-select:none; user-select:none; -webkit-tap-highlight-color:transparent; }
+  html, body { margin:0; height:100%; overflow:hidden; background:#4db6ac; color:#fff; font-family:"Baloo 2","Segoe UI", system-ui, -apple-system, Roboto, sans-serif; overscroll-behavior:none; -webkit-user-select:none; user-select:none; -webkit-tap-highlight-color:transparent; }
   #game { position:fixed; inset:0; display:block; touch-action:none; }
   .hidden { display:none !important; }
   #hud { position:fixed; left:0; right:0; top:0; padding:max(8px, env(safe-area-inset-top)) 10px 8px; display:flex; justify-content:space-between; align-items:flex-start; gap:8px; pointer-events:none; z-index:2; }
@@ -812,7 +812,7 @@ const GAME = {
     for (const p of parts) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 420 * U * dt; p.life -= dt; } parts = parts.filter(p => p.life > 0);
   },
   draw(c, t) {
-    const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#2f6f62'); g.addColorStop(1, '#1f4d44'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+    const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#4db6ac'); g.addColorStop(1, '#00897b'); c.fillStyle = g; c.fillRect(0, 0, W, H);
     c.fillStyle = 'rgba(255,255,255,0.07)'; const sq = 34 * U; for (let y = 0; y < H; y += sq) for (let x = ((y / sq) % 2) * sq; x < W; x += sq * 2) c.fillRect(x, y, sq, sq);
     if (!Q) return;
     panel(c, 12 * U, PR.y, W - 24 * U, PR.h, '#fff', 16); const fs = clamp(Math.min(W * 0.042, PR.h * 0.28), 15, 28 * U), ex = Math.min(PR.h * 0.6, 54 * U);
