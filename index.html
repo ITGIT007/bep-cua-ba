@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="bf13169aa7f2">
+<meta name="build" content="0c4cac225089">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#8a5429">
 <title>Bếp Của Bà – Cân, Đong, Canh Lửa Nấu 40 Món Việt</title>
@@ -440,7 +440,7 @@ function tidyCard() {
   card.querySelectorAll('ul.how').forEach(u => { if (u.closest('details')) return; const d = document.createElement('details'); d.className = 'howd'; d.open = innerWidth >= 720 && innerHeight >= 820; d.innerHTML = '<summary>❓ Cách chơi</summary>'; u.replaceWith(d); d.appendChild(u); });
   const lv = card.querySelector('.lv'), cur = lv && lv.querySelector('.cur'); if (cur) requestAnimationFrame(() => { lv.style.scrollBehavior = 'auto'; lv.scrollTop = Math.max(0, cur.offsetTop - lv.offsetTop - lv.clientHeight / 2 + cur.offsetHeight / 2); lv.style.scrollBehavior = ''; });
 }
-function showCard(html) { stopAuto(); if (window.FX) FX.handStop(); card.innerHTML = html; screenEl.classList.remove('hidden'); card.scrollTop = 0; card.querySelectorAll('[data-act]').forEach(el => el.onclick = () => doAction(el.dataset.act, el)); const cb = $('optMusic'); if (cb) cb.onchange = () => setMusic(cb.checked); tidyCard(); setTimeout(armAuto, 0); }
+function showCard(html) { stopAuto(); if (window.FX) FX.handStop(); card.innerHTML = html; screenEl.classList.remove('hidden'); card.scrollTop = 0; card.querySelectorAll('[data-act]').forEach(el => el.onclick = () => doAction(el.dataset.act, el)); const cb = $('optMusic'); if (cb) cb.onchange = () => setMusic(cb.checked); tidyCard(); if (GAME.chOf) setTimeout(kitLastCh, 0); setTimeout(armAuto, 0); }
 function hideCard() { stopAuto(); screenEl.classList.add('hidden'); }
 function showLoading(a, b) { showCard(`<h2>⏳ ${a}</h2>${b ? `<p class="sub">${b}</p>` : ''}`); }
 let toastT = null; function toast(html, ms) { const el = $('toast'); if (window.apfBong && typeof html === 'string' && /^(💡|🤔)/u.test(html)) html = `<span class="apfFace">${apfBong()}</span>` + html.replace(/^(💡|🤔)\s*/u, ''); el.innerHTML = html; el.classList.remove('dim'); el.classList.toggle('show', !!html); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), Math.min(ms || 3000, 4500)); }
@@ -448,7 +448,7 @@ let toastT = null; function toast(html, ms) { const el = $('toast'); if (window.
 const toastNear = (x, y, pad) => { const el = $('toast'); if (!el.classList.contains('show')) return false; const r = el.getBoundingClientRect(); return x > r.left - pad && x < r.right + pad && y > r.top - pad && y < r.bottom + pad; };
 setInterval(() => { const el = $('toast'); if (el.classList.contains('show')) el.classList.toggle('dim', toastNear(ptr.x, ptr.y, 36)); }, 80);
 addEventListener('pointerdown', e => { if (toastNear(e.clientX, e.clientY, 0)) { clearTimeout(toastT); $('toast').classList.remove('show'); } }, true);
-let hudS = ''; function setHud(html) { if (html === hudS && $('hudL').childElementCount) return; hudS = html; $('hudL').innerHTML = html; }
+let hudS = '', chS = -1; function setHud(html) { if (html === hudS && $('hudL').childElementCount) return; hudS = html; $('hudL').innerHTML = html; if (GAME.chOf && app === 'play' && typeof LV === 'number' && LV !== chS) { chS = LV; saveLS(GAME.id + '_ch', { i: +GAME.chOf(LV) }); } }
 function hudBottom(d) { const e = $('hud'), r = e && e.getBoundingClientRect(); return r && r.height ? r.bottom + (d == null ? 6 : d) : 60 * U; }
 let hudH0 = 0; if (window.ResizeObserver) new ResizeObserver(() => { const h = $('hud').getBoundingClientRect().height; if (Math.abs(h - hudH0) > 2) { hudH0 = h; document.documentElement.style.setProperty('--hudh', Math.round($('hud').getBoundingClientRect().bottom) + 'px'); if (app === 'play' && GAME.resize) GAME.resize(); } }).observe($('hud'));
 /* ---- Sao cho trang chủ + gợi ý 💡 dùng chung ---- */
@@ -464,7 +464,10 @@ let kitHinted = false, nudgeAt = 0;
 function kitNudge() { if (app !== 'play' || performance.now() - nudgeAt < 6000) return; nudgeAt = performance.now(); let n = null; try { n = GAME.nudge ? GAME.nudge() : null; } catch (e) { }
   toast('🤔 ' + (typeof n === 'string' && n ? n : 'Dừng lại một chút, quan sát thật kỹ rồi thử lại nhé!') + ' <small style="opacity:.75">(Cần thì bấm 💡)</small>', 5000); }
 function kitCap(s) { const r = kitHinted ? Math.min(s, 2) : s; if (window.apfCheer) setTimeout(() => { apfVibe([20, 40, 20, 40, 70]); apfCheer(r >= 3 ? 'Tuyệt vời! ⭐⭐⭐' : r === 2 ? 'Giỏi quá! ⭐⭐' : 'Cố lên nhé! ⭐'); }, 350); if (kitHinted && s > 2) setTimeout(() => toast('💡 Màn này đã dùng gợi ý nên được tối đa 2 sao. Chơi lại tự làm để lấy 3 sao nhé!', 4500), 900); kitHinted = false; return r; }
-function kitUnlocked(st, i) { return i === 0 || st[i - 1] > 0 || st[i] > 0 || (i <= 4 && st[0] >= 3); }
+/* GAME.chOf(i) = chủ đề của màn i. Màn đầu của mỗi chủ đề luôn mở; trong một chủ đề thì mở dần. */
+function kitUnlocked(st, i) { if (i === 0 || st[i - 1] > 0 || st[i] > 0 || (i <= 4 && st[0] >= 3)) return true; if (!GAME.chOf) return false; const c = GAME.chOf(i); let j = i - 1; while (j >= 0 && GAME.chOf(j) !== c) j--; return j < 0 || st[j] > 0; }
+function kitPickCh() { const L = [...card.querySelectorAll('.lv [data-act=lv]:not(.hide):not(.lock)')], d = L.find(e => !(prog.stars[+e.dataset.i] > 0)) || L[0]; if (d && GAME.action) GAME.action('lv', d); }
+function kitLastCh() { if (!GAME.chOf || app === 'play' || screenEl.classList.contains('hidden') || !card.querySelector('.lv [data-act=lv]')) return; const k = loadLS(GAME.id + '_ch', { i: -1 }).i, b = card.querySelector(`.chs [data-act=chap][data-i="${k}"]`); if (!b) return; if (!b.classList.contains('on') || +GAME.chOf(GAME.sel || 0) !== k) GAME.action('chap', b); kitPickCh(); }
 function kitGood() { if (window.apfVibe) apfVibe(14); missN = 0; idleT = 0; $('btnHint').classList.remove('pulse'); }
 function showHint(auto) { if (app !== 'play') return; if (!auto) kitHinted = true; kitSfx.click(); $('btnHint').classList.remove('pulse'); idleT = 0;
   let h = GAME.hint ? GAME.hint() : GAME.tutorial ? GAME.tutorial() : null; if (h === false) return; if (typeof h === 'string') return toast('💡 ' + h, 5000);
@@ -501,6 +504,7 @@ function doAction(act, el) {
     }); return;
   }
   if (GAME.action) GAME.action(act, el);
+  if (act === 'chap' && GAME.chOf && card.querySelector('.lv [data-act=lv]')) { saveLS(GAME.id + '_ch', { i: +el.dataset.i }); kitPickCh(); }
 }
 function beginPlay() { hideCard(); audio(); startMusic(); $('hud').classList.remove('hidden'); app = 'play'; GAME.start(); if (window.FX && GAME.amb) FX.amb(GAME.amb); if (window.FX && GAME.tutorial) FX.handOnce(GAME.id, GAME.tutorial, { icon: ctlMode === 'camera' ? '☝️' : '👆' }); }
 function pauseMenu() { if (app !== 'play') return; app = 'pause'; showCard(`<h2>⏸ Tạm dừng</h2><div class="row"><button class="btn" data-act="resume">▶ Tiếp tục</button>${GAME.pauseExtra ? GAME.pauseExtra() : ''}<button class="btn ghost" data-act="menu">☰ Menu</button></div><div class="pz"><button class="btn ghost" id="pzMusic">${opts.music ? '🎵 Nhạc: bật' : '🎵 Nhạc: tắt'}</button><button class="btn ghost" id="pzMute">${muted ? '🔇 Âm thanh: tắt' : '🔊 Âm thanh: bật'}</button></div>`);
@@ -1273,7 +1277,7 @@ function ingr(r) { const o = new Map(); for (const q of r.s) { let n, a; if (q.k
 function book(p) { const n = REC.filter((_, i) => prog.stars[i] > 0).length; if (p != null) { const r = REC[p], tm = r.s.filter(q => q.k === 'timer').map(q => q.min + ' phút'), tp = r.s.filter(q => q.k === 'temp').map(q => q.hi >= 100 && q.hi < 101 ? 'đun sôi 100 °C' : `${q.lo}–${q.hi} °C`), pv = [...Array(p).keys()].reverse().find(i => prog.stars[i] > 0), nx = REC.findIndex((_, i) => i > p && prog.stars[i] > 0);
     return showCard(`<div class="page"><h3>${r.n}</h3><canvas class="dc" data-d="${p}" data-w="${H < 500 ? 130 : 250}"></canvas><div class="ing">${ingr(r).map(([a, b]) => `<span>${a}${b ? ` <b>${b}</b>` : ''}</span>`).join('')}</div>${tm.length || tp.length ? `<p>${tp.length ? '🌡️ ' + tp.join(', ') + '&nbsp; ' : ''}${tm.length ? '⏰ ' + tm.join(', ') : ''}</p>` : ''}<p class="tip">👵 “${r.tip}”</p><small>Trang ${p + 1} · ${ZONE(p)} · ${'⭐'.repeat(prog.stars[p] || 0)}</small></div><div class="row">${pv != null ? `<button class="btn ghost" data-act="page" data-i="${pv}">‹ Trang trước</button>` : ''}<button class="btn" data-act="book">📖 Mục lục</button>${nx > 0 ? `<button class="btn ghost" data-act="page" data-i="${nx}">Trang sau ›</button>` : ''}</div>`), fillDishes(); }
   showCard(`<h2>📖 Sổ công thức của bà</h2><p class="sub">Đã có ${n}/${REC.length} món. Nấu xong món nào, bà chép món đó vào sổ.</p><div class="bk">${REC.map((r, i) => prog.stars[i] > 0 ? `<button data-act="page" data-i="${i}"><canvas class="dc" data-d="${i}" data-w="104"></canvas><span>${r.n}</span></button>` : `<button class="no" disabled><canvas class="dc" data-lock="1" data-d="${i}" data-w="104"></canvas><span>Màn ${i + 1}</span></button>`).join('')}</div><button class="btn" data-act="menu">‹ Quay lại</button>`); fillDishes(); }
-const GAME = {
+const GAME = { chOf: i => Math.floor(i / CHN),
   id: 'bcb', title: '👵 BẾP CỦA BÀ', hands: 1, tempo: 92, player: 'Phụ bếp nhí', boardTitle: 'Tổng điểm bếp của bà', fmt: s => s + ' điểm', amb: 'kitchen', voice: ['pluck', 'bac', 62],
   camHint: '☝️ Ngón trỏ là con trỏ · 🤏 chụm tay để cầm, giữ chụm để đổ, rót',
   hint() { if (phase !== 'step') return false; const a = setHint(); say(K[S.k].hint() + (a && a.say && a.k !== 'wait' ? ' ' + a.say : ''), 'talk', 8); return false; },
